@@ -25,7 +25,7 @@ from mesa.examples.advanced.alliance_formation.model import AllianceScenario
 from mesa.examples.advanced.epstein_civil_violence.model import EpsteinScenario
 from mesa.examples.advanced.pd_grid.model import PrisonersDilemmaScenario
 from mesa.examples.advanced.sugarscape_g1mt.model import SugarScapeScenario
-from mesa.examples.advanced.wolf_sheep.agents import GrassPatch, Sheep
+from mesa.examples.advanced.wolf_sheep.agents import GrassPatch, Sheep, Wolf
 from mesa.examples.advanced.wolf_sheep.model import WolfSheepScenario
 from mesa.examples.basic.boid_flockers.model import BoidsScenario
 from mesa.examples.basic.boltzmann_wealth_model.model import BoltzmannScenario
@@ -310,6 +310,18 @@ def test_wolf_sheep_grass_disabled():
     assert "Grass" not in df.columns
     assert "Wolves" in df.columns
     assert "Sheep" in df.columns
+
+
+def test_wolf_sheep_rectangular_pasture():
+    """Regression test for #4606: width is x and height is y."""
+    model = WolfSheep(scenario=WolfSheepScenario(width=30, height=10, rng=1))
+
+    assert tuple(model.grid.dimensions) == (30, 10)
+    assert model.meadow.dimensions.tolist() == [[0, 30], [0, 10]]
+    for animal in (*model.agents_by_type[Sheep], *model.agents_by_type[Wolf]):
+        x, y = animal.position
+        assert 0 <= x <= 30
+        assert 0 <= y <= 10
 
 
 def test_alliance_formation_model():  # noqa: D103
